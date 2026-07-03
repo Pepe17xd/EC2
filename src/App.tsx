@@ -1,4 +1,3 @@
-import axios from "axios";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import {
@@ -12,9 +11,11 @@ import {
   useParams,
 } from "react-router-dom";
 import "./App.css";
+import { AuthFrame } from "./components/AuthFrame";
+import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
 import { getMe } from "./Services/userService";
 import { getAvailableDrivers } from "./Services/driverService";
-import { login, register } from "./Services/authService";
 import {
   acceptTrip,
   completeTrip,
@@ -27,6 +28,7 @@ import {
 } from "./Services/tripService";
 import type { Role, User } from "./types/user";
 import type { Trip, TripStatus } from "./types/trip";
+import { getErrorMessage } from "./utils/errors";
 
 const statusLabel: Record<TripStatus, string> = {
   PENDING: "Pendiente",
@@ -40,22 +42,6 @@ const statusOptions: Array<TripStatus | "ALL"> = [
   "IN_PROGRESS",
   "COMPLETED",
 ];
-
-function getErrorMessage(error: unknown): string {
-  if (axios.isAxiosError(error)) {
-    const data = error.response?.data;
-
-    if (typeof data?.error === "string") {
-      return data.error;
-    }
-
-    if (data && typeof data === "object") {
-      return Object.values(data).join(". ");
-    }
-  }
-
-  return "No se pudo completar la operacion.";
-}
 
 function formatDate(value: string | null): string {
   if (!value) {
@@ -157,140 +143,6 @@ function ProtectedApp() {
         </Routes>
       </main>
     </div>
-  );
-}
-
-function LoginPage() {
-  const navigate = useNavigate();
-  const [email, setEmail] = useState("ana@uber.com");
-  const [password, setPassword] = useState("pass123");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await login({ email, password });
-      localStorage.setItem("token", response.token);
-      await getMe();
-      navigate("/", { replace: true });
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <AuthFrame title="Entrar" subtitle="Accede como pasajero o conductor con las cuentas semilla del backend.">
-      <form className="form" onSubmit={handleSubmit}>
-        <label>
-          Email
-          <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" required />
-        </label>
-        <label>
-          Contrasena
-          <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" required />
-        </label>
-        {error && <p className="alert error">{error}</p>}
-        <button className="button primary full" disabled={loading} type="submit">
-          {loading ? "Ingresando..." : "Ingresar"}
-        </button>
-      </form>
-      <p className="auth-switch">
-        No tienes cuenta? <Link to="/register">Registrate</Link>
-      </p>
-    </AuthFrame>
-  );
-}
-
-function RegisterPage() {
-  const navigate = useNavigate();
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [role, setRole] = useState<Role>("PASSENGER");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await register({ firstName, lastName, email, password, role });
-      localStorage.setItem("token", response.token);
-      await getMe();
-      navigate("/", { replace: true });
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <AuthFrame title="Crear cuenta" subtitle="Registra un usuario nuevo y entra directamente al dashboard segun su rol.">
-      <form className="form" onSubmit={handleSubmit}>
-        <div className="field-grid two">
-          <label>
-            Nombre
-            <input value={firstName} onChange={(event) => setFirstName(event.target.value)} required />
-          </label>
-          <label>
-            Apellido
-            <input value={lastName} onChange={(event) => setLastName(event.target.value)} required />
-          </label>
-        </div>
-        <label>
-          Email
-          <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" required />
-        </label>
-        <label>
-          Contrasena
-          <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" minLength={6} required />
-        </label>
-        <label>
-          Rol
-          <select value={role} onChange={(event) => setRole(event.target.value as Role)}>
-            <option value="PASSENGER">Pasajero</option>
-            <option value="DRIVER">Conductor</option>
-          </select>
-        </label>
-        {error && <p className="alert error">{error}</p>}
-        <button className="button primary full" disabled={loading} type="submit">
-          {loading ? "Creando..." : "Crear cuenta"}
-        </button>
-      </form>
-      <p className="auth-switch">
-        Ya tienes cuenta? <Link to="/login">Inicia sesion</Link>
-      </p>
-    </AuthFrame>
-  );
-}
-
-function AuthFrame(props: { title: string; subtitle: string; children: ReactNode }) {
-  return (
-    <main className="auth-page">
-      <section className="auth-panel">
-        <div>
-          <span className="eyebrow">CS2031 E2E</span>
-          <h1>{props.title}</h1>
-          <p>{props.subtitle}</p>
-        </div>
-        {props.children}
-      </section>
-      <section className="auth-visual" aria-hidden="true">
-        <div className="route-line" />
-        <div className="map-node pickup">Origen</div>
-        <div className="map-node dropoff">Destino</div>
-      </section>
-    </main>
   );
 }
 
