@@ -1,14 +1,14 @@
-import type {User} from "./user";
-export type Role="PASSANGER" | "DRIVER";
+import type { User } from "./user";
 
-export type TripStatus="PENDING" | "IN_PROGRESS" | "COMPLETED";
+export type Role = "PASSENGER" | "DRIVER";
+export type TripStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED";
 
 export interface Trip {
   id: number;
   status: TripStatus;
   pickupAddress: string;
   dropoffAddress: string;
-  requestedAt: string;       
+  requestedAt: string;
   acceptedAt: string | null;
   completedAt: string | null;
   passenger: User;
@@ -18,11 +18,11 @@ export interface Trip {
 }
 
 export interface CreateTripRequest {
-    pickupAddress: string;
-    dropoffAddress: string;
+  pickupAddress: string;
+  dropoffAddress: string;
 }
 
 export interface RateTripRequest {
-    rating: number;
-    comment?: string;
+  rating: number;
+  comment?: string;
 }
