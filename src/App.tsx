@@ -206,7 +206,6 @@ function DriverDashboard({ user }: { user: User }) {
   }, []);
 
   const activeTrip = myTrips.find((trip) => trip.status === "IN_PROGRESS");
-  const completedTrips = myTrips.filter((trip) => trip.status === "COMPLETED");
 
   async function handleAccept(id: number) {
     setActionId(id);
@@ -282,7 +281,7 @@ function DriverDashboard({ user }: { user: User }) {
             </div>
           </section>
 
-          <TripHistory trips={completedTrips} role={user.role} title="Historial completado" />
+          <TripHistory trips={myTrips} role={user.role} title="Mis viajes" />
         </>
       )}
     </section>
